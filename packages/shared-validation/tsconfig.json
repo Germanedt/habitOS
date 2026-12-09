@@ -1,0 +1,1 @@
+{ "extends": "@habitos/config/tsconfig.base.json", "include": ["src"] }

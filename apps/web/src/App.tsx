@@ -1,0 +1,79 @@
+import { Alert, Box, ButtonBase, Container, Stack, Typography } from '@mui/material';
+import ChecklistRounded from '@mui/icons-material/ChecklistRounded';
+import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
+import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
+import TaskAltOutlined from '@mui/icons-material/TaskAltOutlined';
+import TimerOutlined from '@mui/icons-material/TimerOutlined';
+import type { Session } from '@supabase/supabase-js';
+import { ElementType, useEffect, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { supabase } from './supabase';
+import { Logo } from './Logo';
+import { Loading } from './ui';
+import Auth from './pages/Auth';
+import Diagnosis from './pages/Diagnosis';
+import Diary from './pages/Diary';
+import Evolution from './pages/Evolution';
+import Focus from './pages/Focus';
+import Habits from './pages/Habits';
+import System from './pages/System';
+import Today from './pages/Today';
+
+// Navegación principal (barra inferior en móvil). Diagnóstico y Mi sistema cuelgan del avatar en móvil.
+const MAIN: [string, string, ElementType][] = [['/', 'Hoy', TaskAltOutlined], ['/habitos', 'Hábitos', ChecklistRounded], ['/enfoque', 'Enfoque', TimerOutlined], ['/diario', 'Diario', MenuBookOutlined], ['/evolucion', 'Evolución', ShowChartRounded]];
+const SECONDARY: [string, string][] = [['/diagnostico', 'Diagnóstico'], ['/sistema', 'Mi sistema']];
+
+const sideLink = { height: 44, px: 1.5, borderRadius: '12px', display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: 'text.secondary', textDecoration: 'none', '&.active': { bgcolor: 'primary.light', color: 'text.primary', fontWeight: 700 } } as const;
+
+function Shell({ initial }: { initial: string }) {
+  return (
+    <Box sx={{ display: { md: 'flex' }, minHeight: '100dvh' }}>
+      {/* Escritorio y tablet horizontal: barra lateral */}
+      <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', gap: 0.5, flex: '0 0 248px', width: 248, boxSizing: 'border-box', p: '20px 16px', bgcolor: 'background.paper', borderRight: 1, borderColor: 'divider', position: 'sticky', top: 0, height: '100dvh' }}>
+        <Box component={Link} to="/" sx={{ px: 1, pb: 2.5, textDecoration: 'none' }}><Logo /></Box>
+        {MAIN.map(([to, label]) => <Box key={to} component={NavLink} to={to} end sx={sideLink}>{label}</Box>)}
+        <Box sx={{ height: '1px', bgcolor: 'divider', my: 1.5 }} />
+        {SECONDARY.map(([to, label]) => <Box key={to} component={NavLink} to={to} sx={sideLink}>{label}</Box>)}
+      </Box>
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        {/* Móvil: cabecera con avatar */}
+        <Box component="header" sx={{ display: { xs: 'flex', md: 'none' }, position: 'sticky', top: 0, zIndex: 10, height: 56, boxSizing: 'border-box', pl: 2, pr: 1.5, alignItems: 'center', justifyContent: 'space-between', bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
+          <Box component={Link} to="/" sx={{ textDecoration: 'none' }}><Logo /></Box>
+          <ButtonBase component={NavLink} to="/sistema" aria-label="Perfil, diagnóstico y mi sistema" sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'primary.light', border: '1px solid #C9CE97', color: '#565C20', fontWeight: 700, fontSize: 16, '&.active': { bgcolor: 'primary.main', borderColor: 'primary.dark', color: 'primary.contrastText' } }}>
+            {initial}
+          </ButtonBase>
+        </Box>
+        <Box component="main" sx={{ px: { xs: 2, md: 5 }, pt: { xs: 2, md: 4 }, pb: { xs: 'calc(76px + 24px + env(safe-area-inset-bottom))', md: 6 } }}>
+          <Container disableGutters maxWidth="md" sx={{ mx: { md: 0 } }}>
+            <Routes>
+              <Route path="/" element={<Today />} /><Route path="/diagnostico" element={<Diagnosis />} /><Route path="/sistema" element={<System />} />
+              <Route path="/habitos" element={<Habits />} /><Route path="/enfoque" element={<Focus />} /><Route path="/diario" element={<Diary />} />
+              <Route path="/evolucion" element={<Evolution />} /><Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Container>
+        </Box>
+        {/* Móvil: barra inferior */}
+        <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'flex', md: 'none' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, minHeight: 76, boxSizing: 'border-box', px: 0.5, pb: 'env(safe-area-inset-bottom)', bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider' }}>
+          {MAIN.map(([to, label, Icon]) => (
+            <ButtonBase key={to} component={NavLink} to={to} end sx={{ flex: 1, minWidth: 0, minHeight: 64, my: 'auto', mx: 0.25, borderRadius: '16px', flexDirection: 'column', gap: 0.25, color: 'text.secondary', fontSize: 12, fontWeight: 600, '&.active': { bgcolor: 'primary.light', color: '#23261A', fontWeight: 700 } }}>
+              <Icon sx={{ fontSize: 24 }} />{label}
+            </ButtonBase>
+          ))}
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+export default function App() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    const sub = supabase?.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => sub?.data.subscription.unsubscribe();
+  }, []);
+  if (!supabase) return <Container maxWidth="sm" sx={{ py: 8 }}><Stack spacing={2}><Typography variant="h4" component="h1">HabitOS</Typography><Alert severity="warning">Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en apps/api/.env. Añádelas y vuelve a arrancar.</Alert></Stack></Container>;
+  if (session === undefined) return <Loading />;
+  if (!session) return <Auth />;
+  return <Shell initial={(session.user.email?.[0] ?? 'H').toUpperCase()} />;
+}

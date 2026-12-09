@@ -1,0 +1,178 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL") // pooler en modo transacción
+  directUrl = env("DIRECT_URL") // solo migraciones (modo sesión)
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+  CUSTOM
+}
+enum HabitStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+enum LogStatus {
+  COMPLETE
+  PARTIAL
+  NOT_DONE
+}
+enum GoalStatus {
+  ACTIVE
+  ACHIEVED
+  ARCHIVED
+}
+enum FocusStatus {
+  RUNNING
+  COMPLETED
+  PARTIAL
+  ABANDONED
+}
+enum ReviewType {
+  DAILY
+  WEEKLY
+}
+
+model PersonalProfile {
+  id                String         @id @default(uuid()) @db.Uuid
+  userId            String         @unique @db.Uuid
+  displayName       String
+  identityStatement String         @default("")
+  timezone          String
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  diagnoses         Diagnosis[]
+  goals             Goal[]
+  habits            Habit[]
+  focusSessions     FocusSession[]
+  reviews           DailyReview[]
+}
+
+model Diagnosis {
+  id                   String          @id @default(uuid()) @db.Uuid
+  profileId            String          @db.Uuid
+  profile              PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  version              Int
+  questionnaireVersion String
+  answers              Json            @default("{}")
+  decisions            Json            @default("{}")
+  currentSection       Int             @default(0)
+  completedAt          DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  @@unique([profileId, version])
+}
+
+model Goal {
+  id          String          @id @default(uuid()) @db.Uuid
+  profileId   String          @db.Uuid
+  profile     PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title       String
+  description String          @default("")
+  identity    String          @default("")
+  area        String          @default("")
+  priority    Boolean         @default(false)
+  status      GoalStatus      @default(ACTIVE)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  habits      GoalHabit[]
+  @@index([profileId])
+}
+
+model Habit {
+  id            String          @id @default(uuid()) @db.Uuid
+  profileId     String          @db.Uuid
+  profile       PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name          String
+  description   String          @default("")
+  identity      String          @default("")
+  cue           String          @default("")
+  context       String          @default("")
+  craving       String          @default("")
+  reward        String          @default("")
+  targetAction  String
+  minimumAction String
+  unit          String          @default("")
+  obstacles     String          @default("")
+  alternative   String          @default("")
+  frequency     Frequency
+  scheduledDays Int[]
+  timesPerWeek  Int             @default(3)
+  status        HabitStatus     @default(ACTIVE)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  goals         GoalHabit[]
+  logs          HabitLog[]
+  versions      HabitSchedule[]
+  @@index([profileId])
+}
+
+/// Historial de planificación: editar o pausar un hábito no reescribe el pasado.
+model HabitSchedule {
+  habitId       String    @db.Uuid
+  habit         Habit     @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  effectiveFrom String
+  frequency     Frequency
+  scheduledDays Int[]
+  timesPerWeek  Int
+  active        Boolean
+  @@id([habitId, effectiveFrom])
+}
+
+model GoalHabit {
+  goalId  String @db.Uuid
+  habitId String @db.Uuid
+  goal    Goal   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  habit   Habit  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  @@id([goalId, habitId])
+}
+
+model HabitLog {
+  id        String    @id @default(uuid()) @db.Uuid
+  habitId   String    @db.Uuid
+  habit     Habit     @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  date      String
+  status    LogStatus
+  notes     String    @default("")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  @@unique([habitId, date])
+}
+
+model FocusSession {
+  id             String          @id @default(uuid()) @db.Uuid
+  profileId      String          @db.Uuid
+  profile        PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  task           String
+  blocker        String          @default("")
+  firstAction    String
+  plannedMinutes Int
+  actualMinutes  Int?
+  status         FocusStatus     @default(RUNNING)
+  notes          String          @default("")
+  startedAt      DateTime        @default(now())
+  endedAt        DateTime?
+  @@index([profileId, startedAt])
+}
+
+model DailyReview {
+  id           String          @id @default(uuid()) @db.Uuid
+  profileId    String          @db.Uuid
+  profile      PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  date         String
+  type         ReviewType      @default(DAILY)
+  energyLevel  Int?
+  mood         String          @default("")
+  achievements String          @default("")
+  obstacles    String          @default("")
+  improvements String          @default("")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  @@unique([profileId, date, type])
+}

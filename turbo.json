@@ -1,0 +1,69 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
+      "env": [
+        "VITE_SUPABASE_URL",
+        "VITE_SUPABASE_PUBLISHABLE_KEY"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "env": [
+        "DATABASE_URL"
+      ]
+    },
+    "dev": {
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DIRECT_URL",
+        "DATABASE_CA_CERT",
+        "TRUST_SYSTEM_CA",
+        "VITE_SUPABASE_URL",
+        "VITE_SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_URL",
+        "ALLOWED_EMAILS",
+        "WEB_ORIGIN",
+        "PORT"
+      ],
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "@habitos/api#typecheck": {
+      "dependsOn": [
+        "build"
+      ]
+    },
+    "@habitos/api#test": {
+      "dependsOn": [
+        "build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "DIRECT_URL",
+        "DATABASE_CA_CERT",
+        "TRUST_SYSTEM_CA",
+        "VITE_SUPABASE_URL",
+        "VITE_SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_URL",
+        "ALLOWED_EMAILS"
+      ]
+    }
+  }
+}

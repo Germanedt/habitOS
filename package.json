@@ -1,0 +1,32 @@
+{
+  "name": "habitos",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:migrate": "pnpm --filter @habitos/api db:migrate",
+    "db:deploy": "pnpm --filter @habitos/api db:deploy",
+    "vercel-build": "node scripts/vercel-build.mjs",
+    "db:check": "pnpm --filter @habitos/api db:check",
+    "db:setup": "pnpm --filter @habitos/api db:setup"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "~5.7.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "@nestjs/core"
+    ]
+  }
+}

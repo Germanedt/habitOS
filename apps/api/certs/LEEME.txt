@@ -1,0 +1,3 @@
+Copia aquí el certificado de tu proyecto de Supabase, sin modificarlo (por ejemplo prod-ca-2021.crt).
+Supabase > Database Settings > SSL Configuration > Download certificate.
+Es un certificado público: puede guardarse en el repositorio.
