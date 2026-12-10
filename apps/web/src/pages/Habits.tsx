@@ -103,7 +103,7 @@ function Editor({ editing, goals, onClose, onSaved }: { editing: Editing; goals:
           {section('Obstáculos y plan alternativo', <>{f('obstacles', 'Obstáculos previsibles')}{f('alternative', 'Alternativa cuando no puedas')}</>)}
           {section('Identidad y objetivos', <>{f('identity', 'Persona en la que quiero convertirme')}{f('description', 'Notas')}
             {goals.filter((g) => g.status === 'ACTIVE' || v.goalIds.includes(g.id)).map((g) => <FormControlLabel key={g.id} label={g.title} control={<Checkbox checked={v.goalIds.includes(g.id)} onChange={(_, on) => setV({ ...v, goalIds: on ? [...v.goalIds, g.id] : v.goalIds.filter((i) => i !== g.id) })} />} />)}
-            {!goals.length && <Empty>Crea objetivos en Mi sistema para relacionarlos.</Empty>}</>)}
+            {!goals.length && <Empty>Crea objetivos en Mis preferencias para relacionarlos.</Empty>}</>)}
         </Box>
       </Stack>
       <Stack direction="row" gap={1.5} sx={{ flex: 'none', p: '12px 16px', pb: 'calc(16px + env(safe-area-inset-bottom))', bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider' }}>

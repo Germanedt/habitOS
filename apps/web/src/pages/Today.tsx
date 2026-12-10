@@ -45,7 +45,7 @@ export default function Today() {
           {due.length === 1 && next && <Empty>Solo el hábito de arriba.</Empty>}
         </Panel>
         <Panel title="Mis avances"><Typography>{done} de {due.length} hábitos de hoy con avance · {week} {week === 1 ? 'acción registrada' : 'acciones registradas'} esta semana.</Typography></Panel>
-        <Panel eyebrow title="Mi prioridad">{priority ? <Box><Typography fontWeight={600}>{priority.title}</Typography><Typography color="text.secondary" variant="body2">{priority.identity}</Typography></Box> : <Empty>Marca un objetivo como prioritario en <Link to="/sistema">Mi sistema</Link>.</Empty>}</Panel>
+        <Panel eyebrow title="Mi prioridad">{priority ? <Box><Typography fontWeight={600}>{priority.title}</Typography><Typography color="text.secondary" variant="body2">{priority.identity}</Typography></Box> : <Empty>Marca un objetivo como prioritario en <Link to="/sistema">Mis preferencias</Link>.</Empty>}</Panel>
         <Panel title="¿Te cuesta empezar?"><Typography variant="body2" color="text.secondary">No hace falta terminar. Solo empezar con algo pequeño.</Typography><Box><Button component={Link} to="/enfoque" variant="outlined">Desbloquear una tarea</Button></Box></Panel>
       </Box>
     </Page>

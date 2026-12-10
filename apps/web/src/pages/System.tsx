@@ -14,7 +14,7 @@ export default function System() {
   const p = useApi<Profile>('/profile'); const g = useApi<Goal[]>('/goals');
   if (!p.data || !g.data) return <Loading error={p.error || g.error} retry={p.reload} />;
   return (
-    <Page title="Mi sistema" subtitle="Quién quieres ser y hacia dónde avanzas.">
+    <Page title="Mis preferencias" subtitle="Quién quieres ser y hacia dónde avanzas.">
       <ProfileForm initial={p.data} />
       <Goals goals={g.data} reload={g.reload} />
       <Data />

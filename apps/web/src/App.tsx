@@ -19,9 +19,9 @@ import Habits from './pages/Habits';
 import System from './pages/System';
 import Today from './pages/Today';
 
-// Navegación principal (barra inferior en móvil). Diagnóstico y Mi sistema cuelgan del avatar en móvil.
+// Navegación principal (barra inferior en móvil). Diagnóstico y Mis preferencias cuelgan del avatar en móvil.
 const MAIN: [string, string, ElementType][] = [['/', 'Hoy', TaskAltOutlined], ['/habitos', 'Hábitos', ChecklistRounded], ['/enfoque', 'Enfoque', TimerOutlined], ['/diario', 'Diario', MenuBookOutlined], ['/evolucion', 'Evolución', ShowChartRounded]];
-const SECONDARY: [string, string][] = [['/diagnostico', 'Diagnóstico'], ['/sistema', 'Mi sistema']];
+const SECONDARY: [string, string][] = [['/diagnostico', 'Diagnóstico'], ['/sistema', 'Mis preferencias']];
 
 const sideLink = { height: 44, px: 1.5, borderRadius: '12px', display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: 'text.secondary', textDecoration: 'none', '&.active': { bgcolor: 'primary.light', color: 'text.primary', fontWeight: 700 } } as const;
 
@@ -40,7 +40,7 @@ function Shell({ initial }: { initial: string }) {
         {/* Móvil: cabecera con avatar */}
         <Box component="header" sx={{ display: { xs: 'flex', md: 'none' }, position: 'sticky', top: 0, zIndex: 10, height: 56, boxSizing: 'border-box', pl: 2, pr: 1.5, alignItems: 'center', justifyContent: 'space-between', bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
           <Box component={Link} to="/" sx={{ textDecoration: 'none' }}><Logo /></Box>
-          <ButtonBase component={NavLink} to="/sistema" aria-label="Perfil, diagnóstico y mi sistema" sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'primary.light', border: '1px solid #C9CE97', color: '#4A5220', fontWeight: 700, fontSize: 16, '&.active': { bgcolor: 'primary.main', borderColor: 'primary.dark', color: 'primary.contrastText' } }}>
+          <ButtonBase component={NavLink} to="/sistema" aria-label="Perfil, diagnóstico y mis preferencias" sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'primary.light', border: '1px solid #C9CE97', color: '#4A5220', fontWeight: 700, fontSize: 16, '&.active': { bgcolor: 'primary.main', borderColor: 'primary.dark', color: 'primary.contrastText' } }}>
             {initial}
           </ButtonBase>
         </Box>
