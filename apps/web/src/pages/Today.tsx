@@ -19,14 +19,19 @@ export default function Today() {
   const priority = goals.data.find((g) => g.priority && g.status === 'ACTIVE');
   const running = focus.data.find((s) => s.status === 'RUNNING');
   const week = h.data.habits.filter((x) => x.status === 'ACTIVE').reduce((a, x) => a + x.weekDone, 0);
+  const completedAt = diag.data.diagnosis?.completedAt;
+  // El diagnóstico no está en la navegación: se ofrece aquí si nunca se hizo o si pasó más de un mes.
+  const stale = !!completedAt && Date.now() - new Date(completedAt).getTime() > 30 * 24 * 3600 * 1000;
   const name = profile.data.displayName?.trim();
   const date = new Date(`${h.data.today}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   const others = due.filter((x) => x !== next);
   return (
     <Page title={name ? `Hola, ${name}` : 'Hoy'} subtitle={date}>
-      {!diag.data.diagnosis?.completedAt && (
-        <Panel tint eyebrow title="Empieza por conocerte"><Typography>El diagnóstico ayuda a proponer un sistema que encaje contigo. Puedes hacerlo por partes.</Typography>
-          <Box><Button component={Link} to="/diagnostico" variant="contained">{diag.data.diagnosis ? 'Continuar diagnóstico' : 'Hacer el diagnóstico'}</Button></Box></Panel>
+      {(!completedAt || stale) && (
+        <Panel tint eyebrow title={completedAt ? 'Toca revisar tu diagnóstico' : 'Empieza por conocerte'}>
+          <Typography>{completedAt ? 'Hace más de un mes que lo hiciste. Repetirlo ayuda a que las recomendaciones sigan encajando contigo.' : 'El diagnóstico ayuda a proponer un sistema que encaje contigo. Puedes hacerlo por partes.'}</Typography>
+          <Box><Button component={Link} to="/diagnostico" variant="contained">{completedAt ? 'Repetir diagnóstico' : diag.data.diagnosis ? 'Continuar diagnóstico' : 'Hacer el diagnóstico'}</Button></Box>
+        </Panel>
       )}
       <Panel title="Qué puedo hacer ahora" eyebrow tint>
         {running ? <><Typography>Tienes una sesión en marcha: <b>{running.task}</b></Typography><Box><Button component={Link} to="/enfoque" variant="contained">Volver a la sesión</Button></Box></>
@@ -45,7 +50,7 @@ export default function Today() {
           {due.length === 1 && next && <Empty>Solo el hábito de arriba.</Empty>}
         </Panel>
         <Panel title="Mis avances"><Typography>{done} de {due.length} hábitos de hoy con avance · {week} {week === 1 ? 'acción registrada' : 'acciones registradas'} esta semana.</Typography></Panel>
-        <Panel eyebrow title="Mi prioridad">{priority ? <Box><Typography fontWeight={600}>{priority.title}</Typography><Typography color="text.secondary" variant="body2">{priority.identity}</Typography></Box> : <Empty>Marca un objetivo como prioritario en <Link to="/sistema">Mi sistema</Link>.</Empty>}</Panel>
+        <Panel eyebrow title="Mi prioridad">{priority ? <Box><Typography fontWeight={600}>{priority.title}</Typography><Typography color="text.secondary" variant="body2">{priority.identity}</Typography></Box> : <Empty>Marca un objetivo como prioritario en <Link to="/sistema">Mis preferencias</Link>.</Empty>}</Panel>
         <Panel title="¿Te cuesta empezar?"><Typography variant="body2" color="text.secondary">No hace falta terminar. Solo empezar con algo pequeño.</Typography><Box><Button component={Link} to="/enfoque" variant="outlined">Desbloquear una tarea</Button></Box></Panel>
       </Box>
     </Page>

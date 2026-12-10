@@ -57,7 +57,7 @@ function Wizard({ initial }: { initial: Diagnosis | null }) {
       <Box><LinearProgress variant="determinate" value={progress(answers)} sx={{ height: 8, borderRadius: 4 }} aria-label="Progreso" />
         <Stack direction="row" justifyContent="space-between"><Typography variant="caption">{progress(answers)} % de las preguntas obligatorias</Typography><Typography variant="caption" aria-live="polite">{status}</Typography></Stack></Box>
       <Stack direction="row" gap={0.75} flexWrap="wrap">
-        {[...DIMENSIONS.map((d) => d.title), 'Resumen'].map((t, i) => <Chip key={t} label={t} variant={i === step ? 'filled' : 'outlined'} onClick={() => go(i)} sx={i === step ? { bgcolor: 'primary.light', color: '#565C20', border: '1px solid #C9CE97' } : { color: 'text.secondary' }} />)}
+        {[...DIMENSIONS.map((d) => d.title), 'Resumen'].map((t, i) => <Chip key={t} label={t} variant={i === step ? 'filled' : 'outlined'} onClick={() => go(i)} sx={i === step ? { bgcolor: 'primary.light', color: '#4A5220', border: '1px solid #C9CE97' } : { color: 'text.secondary' }} />)}
       </Stack>
       {step < SUMMARY ? (
         <>
@@ -117,7 +117,7 @@ function Rec({ r, diag, onChange }: { r: Recommendation; diag: Diagnosis; onChan
   const decide = (status: 'ACCEPTED' | 'DISMISSED' | 'PENDING') => run(async () => onChange((await api<{ diagnosis: Diagnosis }>(`/diagnosis/recommendations/${r.id}`, 'PUT', { status, customAction: text })).diagnosis), 'Guardado');
   return (
     <Panel title={r.title} tint={dec?.status === 'ACCEPTED'}>
-      <Chip size="small" label={r.principle} sx={{ alignSelf: 'flex-start', bgcolor: 'primary.light', color: '#565C20' }} />
+      <Chip size="small" label={r.principle} sx={{ alignSelf: 'flex-start', bgcolor: 'primary.light', color: '#4A5220' }} />
       {dec?.status === 'DISMISSED' ? <><Empty>Descartada.</Empty><Box><Button onClick={() => decide('PENDING')}>Recuperar</Button></Box></> : <>
         <TextField multiline label="Qué hacer (puedes cambiarlo)" value={text} onChange={(e) => setText(e.target.value)} inputProps={{ maxLength: 300 }} />
         <Box><Typography variant="body2" fontWeight={600}>Por qué te la proponemos</Typography>{r.because.map((b) => <Typography key={b} variant="body2" color="text.secondary">• {b}</Typography>)}</Box>

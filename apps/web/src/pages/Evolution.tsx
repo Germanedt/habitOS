@@ -25,14 +25,14 @@ export default function Evolution() {
             return (
               <Tooltip key={w.start} title={label}>
                 <Stack flex={1} minWidth={0} height="100%" justifyContent="flex-end" alignItems="center" gap={0.5} tabIndex={0} aria-label={label}>
-                  <Typography sx={{ fontSize: 12, lineHeight: '16px', fontWeight: last ? 700 : 600, color: last ? '#565C20' : 'text.secondary' }}>{w.opportunities ? Math.round((w.consistency ?? 0) * 100) : '—'}</Typography>
+                  <Typography sx={{ fontSize: 12, lineHeight: '16px', fontWeight: last ? 700 : 600, color: last ? '#4A5220' : 'text.secondary' }}>{w.opportunities ? Math.round((w.consistency ?? 0) * 100) : '—'}</Typography>
                   <Box width="100%" maxWidth={48} height={`${Math.max(2, (w.consistency ?? 0) * 140)}px`} bgcolor={!w.opportunities ? 'divider' : last ? 'primary.main' : '#C9CE97'} borderRadius="6px 6px 0 0" />
                 </Stack>
               </Tooltip>
             );
           })}
         </Stack>
-        <Stack direction="row" gap={1}>{data.weeks.map((w, i) => <Typography key={w.start} sx={{ flex: 1, minWidth: 0, textAlign: 'center', fontSize: 12, lineHeight: '16px', fontWeight: i === data.weeks.length - 1 ? 700 : 400, color: i === data.weeks.length - 1 ? '#565C20' : 'text.secondary' }} noWrap>{i === data.weeks.length - 1 ? 'Esta' : day(w.start).replace(/ [a-z]+\.?$/, '')}</Typography>)}</Stack>
+        <Stack direction="row" gap={1}>{data.weeks.map((w, i) => <Typography key={w.start} sx={{ flex: 1, minWidth: 0, textAlign: 'center', fontSize: 12, lineHeight: '16px', fontWeight: i === data.weeks.length - 1 ? 700 : 400, color: i === data.weeks.length - 1 ? '#4A5220' : 'text.secondary' }} noWrap>{i === data.weeks.length - 1 ? 'Esta' : day(w.start).replace(/ [a-z]+\.?$/, '')}</Typography>)}</Stack>
       </Panel>
       <Panel title="Por hábito (28 días)">
         {!data.habits.length && <Empty>Crea un hábito para ver su evolución.</Empty>}

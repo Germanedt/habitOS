@@ -14,10 +14,11 @@ export default function System() {
   const p = useApi<Profile>('/profile'); const g = useApi<Goal[]>('/goals');
   if (!p.data || !g.data) return <Loading error={p.error || g.error} retry={p.reload} />;
   return (
-    <Page title="Mi sistema" subtitle="Quién quieres ser y hacia dónde avanzas.">
+    <Page title="Mis preferencias" subtitle="Quién quieres ser y hacia dónde avanzas.">
       <ProfileForm initial={p.data} />
       <Goals goals={g.data} reload={g.reload} />
       <Data />
+      <Button component={Link} to="/diagnostico" variant="contained" size="large" fullWidth>Repetir diagnóstico</Button>
       <Button color="primary" size="large" onClick={signOut}>Cerrar sesión</Button>
     </Page>
   );
@@ -31,7 +32,6 @@ function ProfileForm({ initial }: { initial: Profile }) {
       <TextField label="Zona horaria" value={v.timezone} helperText="Por ejemplo: Europe/Madrid" onChange={(e) => setV({ ...v, timezone: e.target.value })} />
       <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5}>
         <Button variant="contained" onClick={() => run(() => api('/profile', 'PUT', v), 'Perfil guardado')}>Guardar perfil</Button>
-        <Button component={Link} to="/diagnostico" variant="outlined">Repetir diagnóstico</Button>
       </Stack>
     </Panel>
   );

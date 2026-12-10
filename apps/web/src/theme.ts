@@ -2,7 +2,7 @@ import { createTheme } from '@mui/material';
 
 /** Tokens del diseño (lienzo «HabitOS Diseño de pantallas»). */
 export const OLIVE = '#99A149';
-export const OLIVE_TEXT = '#565C20'; // texto y logo sobre fondo claro (contraste)
+export const OLIVE_TEXT = '#4A5220'; // texto oliva sobre fondo claro (contraste), entre el oliva y el verde oscuro del logo
 export const OLIVE_BORDER = '#7B8333';
 export const TINT = '#EEF0DC';
 export const TINT_BORDER = '#C9CE97';
@@ -15,7 +15,7 @@ export const theme = createTheme({
     primary: { main: OLIVE, dark: OLIVE_BORDER, light: TINT, contrastText: '#1C1F0E' },
     error: { main: DANGER },
     background: { default: '#FAFAF6', paper: '#FFFFFF' },
-    text: { primary: '#23261A', secondary: '#5F6352' },
+    text: { primary: '#272C12', secondary: '#5F6352' },
     divider: '#E7E8DC',
   },
   shape: { borderRadius: 12 },
@@ -43,7 +43,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           minHeight: 44, borderRadius: 12, border: '1.5px solid #D4D6C2', color: '#5F6352', fontWeight: 600,
-          '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: TINT, color: '#23261A', borderColor: OLIVE_BORDER, fontWeight: 700 },
+          '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: TINT, color: '#272C12', borderColor: OLIVE_BORDER, fontWeight: 700 },
         },
       },
     },

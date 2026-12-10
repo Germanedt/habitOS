@@ -34,6 +34,7 @@ Construido desde cero a partir de la base de conocimiento v1.0. El starter anter
 
 ## Diseño de pantallas aplicado (v. con diseño)
 - Tema y tokens en `apps/web/src/theme.ts` (oliva #99A149; #565C20 para texto sobre claro; #7B8333 bordes; #9B2C1F peligro).
-- Móvil primero: cabecera de 56 px con avatar (→ Mi sistema; desde ahí «Repetir diagnóstico») y barra inferior (Hoy, Hábitos, Enfoque, Diario, Evolución). Desde `md` (900 px) pasa a barra lateral de 248 px con Diagnóstico y Mi sistema.
+- Móvil primero: cabecera de 56 px con avatar (→ Mis preferencias; desde ahí «Repetir diagnóstico») y barra inferior (Hoy, Hábitos, Enfoque, Diario, Evolución). Desde `md` (900 px) pasa a barra lateral de 248 px con Diagnóstico y Mis preferencias.
 - Editor de hábito: pantalla completa en móvil, panel lateral en escritorio.
+- El diagnóstico no está en la navegación: se llega desde «Repetir diagnóstico» (Mis preferencias) o desde el aviso de Hoy cuando nunca se hizo o pasó más de un mes.
 - Diferencias con el lienzo: no hay tira semanal por días en Hoy (la API no devuelve el detalle diario); Diagnóstico mantiene un asistente por dimensiones con las recomendaciones dentro del resumen (no es una pantalla aparte); Enfoque conserva el campo «¿Cómo ha ido?» en la sesión.
