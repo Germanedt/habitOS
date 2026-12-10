@@ -32,7 +32,7 @@ export const Page = ({ title, subtitle, action, children }: { title: string; sub
 );
 /** Etiqueta en mayúsculas de los bloques destacados. */
 export const Eyebrow = ({ children }: { children: ReactNode }) => (
-  <Typography sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#565C20' }}>{children}</Typography>
+  <Typography sx={{ fontSize: 13, lineHeight: '18px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#4A5220' }}>{children}</Typography>
 );
 export const Panel = ({ title, children, tint, eyebrow, danger }: { title?: string; children: ReactNode; tint?: boolean; eyebrow?: boolean; danger?: boolean }) => (
   <Card sx={tint ? { bgcolor: 'primary.light', borderColor: '#C9CE97' } : danger ? { borderColor: 'error.main', borderWidth: 1.5 } : undefined}>
@@ -56,7 +56,7 @@ export const Select = ({ label, value, onChange, options }: { label: string; val
 export const percent = (s: ConsistencyStats) => (s.consistency === null ? '—' : `${Math.round(s.consistency * 100)} %`);
 export const StatsLine = ({ s }: { s: ConsistencyStats }) => (
   <Stack direction="row" gap={1} flexWrap="wrap">
-    <Chip size="small" label={s.opportunities ? `Consistencia ${percent(s)}` : 'Aún sin datos'} sx={{ bgcolor: 'primary.light', color: '#565C20' }} />
+    <Chip size="small" label={s.opportunities ? `Consistencia ${percent(s)}` : 'Aún sin datos'} sx={{ bgcolor: 'primary.light', color: '#4A5220' }} />
     {s.opportunities > 0 && <Chip size="small" variant="outlined" label={`${s.complete} completas · ${s.partial} parciales de ${s.opportunities}`} />}
     {s.recoveries > 0 && <Chip size="small" variant="outlined" label={`Has retomado ${s.recoveries} ${s.recoveries === 1 ? 'vez' : 'veces'}`} />}
   </Stack>

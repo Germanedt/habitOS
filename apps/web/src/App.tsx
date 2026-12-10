@@ -30,7 +30,7 @@ function Shell({ initial }: { initial: string }) {
     <Box sx={{ display: { md: 'flex' }, minHeight: '100dvh' }}>
       {/* Escritorio y tablet horizontal: barra lateral */}
       <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', gap: 0.5, flex: '0 0 248px', width: 248, boxSizing: 'border-box', p: '20px 16px', bgcolor: 'background.paper', borderRight: 1, borderColor: 'divider', position: 'sticky', top: 0, height: '100dvh' }}>
-        <Box component={Link} to="/" sx={{ px: 1, pb: 2.5, textDecoration: 'none' }}><Logo /></Box>
+        <Box component={Link} to="/" sx={{ px: 1, pb: 2.5, textDecoration: 'none' }}><Logo tagline /></Box>
         {MAIN.map(([to, label]) => <Box key={to} component={NavLink} to={to} end sx={sideLink}>{label}</Box>)}
         <Box sx={{ height: '1px', bgcolor: 'divider', my: 1.5 }} />
         {SECONDARY.map(([to, label]) => <Box key={to} component={NavLink} to={to} sx={sideLink}>{label}</Box>)}
@@ -40,7 +40,7 @@ function Shell({ initial }: { initial: string }) {
         {/* Móvil: cabecera con avatar */}
         <Box component="header" sx={{ display: { xs: 'flex', md: 'none' }, position: 'sticky', top: 0, zIndex: 10, height: 56, boxSizing: 'border-box', pl: 2, pr: 1.5, alignItems: 'center', justifyContent: 'space-between', bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
           <Box component={Link} to="/" sx={{ textDecoration: 'none' }}><Logo /></Box>
-          <ButtonBase component={NavLink} to="/sistema" aria-label="Perfil, diagnóstico y mi sistema" sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'primary.light', border: '1px solid #C9CE97', color: '#565C20', fontWeight: 700, fontSize: 16, '&.active': { bgcolor: 'primary.main', borderColor: 'primary.dark', color: 'primary.contrastText' } }}>
+          <ButtonBase component={NavLink} to="/sistema" aria-label="Perfil, diagnóstico y mi sistema" sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'primary.light', border: '1px solid #C9CE97', color: '#4A5220', fontWeight: 700, fontSize: 16, '&.active': { bgcolor: 'primary.main', borderColor: 'primary.dark', color: 'primary.contrastText' } }}>
             {initial}
           </ButtonBase>
         </Box>
@@ -56,7 +56,7 @@ function Shell({ initial }: { initial: string }) {
         {/* Móvil: barra inferior */}
         <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'flex', md: 'none' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, minHeight: 76, boxSizing: 'border-box', px: 0.5, pb: 'env(safe-area-inset-bottom)', bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider' }}>
           {MAIN.map(([to, label, Icon]) => (
-            <ButtonBase key={to} component={NavLink} to={to} end sx={{ flex: 1, minWidth: 0, minHeight: 64, my: 'auto', mx: 0.25, borderRadius: '16px', flexDirection: 'column', gap: 0.25, color: 'text.secondary', fontSize: 12, fontWeight: 600, '&.active': { bgcolor: 'primary.light', color: '#23261A', fontWeight: 700 } }}>
+            <ButtonBase key={to} component={NavLink} to={to} end sx={{ flex: 1, minWidth: 0, minHeight: 64, my: 'auto', mx: 0.25, borderRadius: '16px', flexDirection: 'column', gap: 0.25, color: 'text.secondary', fontSize: 12, fontWeight: 600, '&.active': { bgcolor: 'primary.light', color: '#272C12', fontWeight: 700 } }}>
               <Icon sx={{ fontSize: 24 }} />{label}
             </ButtonBase>
           ))}

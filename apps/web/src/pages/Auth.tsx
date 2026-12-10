@@ -1,6 +1,6 @@
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { FormEvent, useState } from 'react';
-import { LogoMark } from '../Logo';
+import { LogoStacked } from '../Logo';
 import { supabase } from '../supabase';
 import { useAction } from '../ui';
 
@@ -24,13 +24,7 @@ export default function Auth() {
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', alignItems: { md: 'center' }, justifyContent: 'center', px: 3, py: { xs: 8, md: 4 } }}>
       <Stack spacing={4} width="100%" maxWidth={400}>
-        <Stack spacing={1.5} alignItems="flex-start">
-          <LogoMark size={48} />
-          <Box>
-            <Typography variant="h4" component="h1">HabitOS</Typography>
-            <Typography color="text.secondary">Progreso antes que perfección.</Typography>
-          </Box>
-        </Stack>
+        <LogoStacked />
         <Stack component="form" spacing={2} onSubmit={submit}>
           <TextField label="Correo" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField label="Contraseña" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />

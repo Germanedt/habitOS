@@ -37,7 +37,7 @@ export default function Habits() {
         <Panel key={x.id}>
           <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
             <Typography variant="h6" component="h2">{x.name}</Typography>
-            <IconButton aria-label={`Editar ${x.name}`} color="primary" onClick={() => setEdit({ id: x.id, value: x })} sx={{ my: -1, mr: -1, color: '#565C20' }}><EditIcon fontSize="small" /></IconButton>
+            <IconButton aria-label={`Editar ${x.name}`} color="primary" onClick={() => setEdit({ id: x.id, value: x })} sx={{ my: -1, mr: -1, color: '#4A5220' }}><EditIcon fontSize="small" /></IconButton>
           </Stack>
           <Typography variant="body2" color="text.secondary" mt={-1}>{describe(x)}{x.frequency === 'WEEKLY' && ` · ${x.weekDone} hechas esta semana`}{x.cue && ` · Señal: ${x.cue}`}</Typography>
           <Typography>{x.targetAction}<br /><Box component="span" color="text.secondary">Mínimo: {x.minimumAction}</Box></Typography>
