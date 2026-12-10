@@ -19,9 +19,10 @@ import Habits from './pages/Habits';
 import System from './pages/System';
 import Today from './pages/Today';
 
-// Navegación principal (barra inferior en móvil). Diagnóstico y Mis preferencias cuelgan del avatar en móvil.
+// Navegación principal (barra inferior en móvil). Mis preferencias cuelga del avatar en móvil.
 const MAIN: [string, string, ElementType][] = [['/', 'Hoy', TaskAltOutlined], ['/habitos', 'Hábitos', ChecklistRounded], ['/enfoque', 'Enfoque', TimerOutlined], ['/diario', 'Diario', MenuBookOutlined], ['/evolucion', 'Evolución', ShowChartRounded]];
-const SECONDARY: [string, string][] = [['/diagnostico', 'Diagnóstico'], ['/sistema', 'Mis preferencias']];
+// El diagnóstico no aparece en la navegación: se llega desde «Repetir diagnóstico» o desde el aviso de Hoy.
+const SECONDARY: [string, string][] = [['/sistema', 'Mis preferencias']];
 
 const sideLink = { height: 44, px: 1.5, borderRadius: '12px', display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: 'text.secondary', textDecoration: 'none', '&.active': { bgcolor: 'primary.light', color: 'text.primary', fontWeight: 700 } } as const;
 
