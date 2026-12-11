@@ -20,11 +20,11 @@ export default function DiagnosisPage({ mode, onDone }: { mode: DiagnosisMode; o
 }
 
 function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: DiagnosisMode; onDone: () => void }) {
-  // Si el último diagnóstico ya está terminado, se empieza uno nuevo con sus respuestas como punto de partida;
-  // el anterior se conserva hasta que el nuevo se complete (la API crea una versión nueva al guardar).
-  const fresh = !!initial?.completedAt;
+  // Repetir siempre empieza de cero (sin respuestas previas, para no influir); el diagnóstico anterior se conserva
+  // hasta que el nuevo se complete (la API crea una versión nueva al guardar y reutiliza el borrador).
+  const fresh = mode === 'repeat' || !!initial?.completedAt;
   const [diag, setDiag] = useState(fresh ? null : initial);
-  const [answers, setAnswers] = useState<Answers>(initial?.answers ?? {});
+  const [answers, setAnswers] = useState<Answers>(fresh ? {} : initial?.answers ?? {});
   const [step, setStep] = useState(fresh ? 0 : initial?.currentSection ?? 0);
   const nav = useNavigate();
   const [state, setState] = useState<'idle' | 'pending' | 'saved' | 'error'>('idle');
@@ -62,7 +62,7 @@ function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: Di
   const status = { idle: '', pending: 'Guardando…', saved: 'Guardado', error: 'No se ha podido guardar' }[state];
 
   return (
-    <Page title="Diagnóstico" subtitle={mode === 'gate' ? 'Antes de empezar, conozcamos tu punto de partida. No es una evaluación clínica.' : 'Para conocer tu punto de partida. No es una evaluación clínica.'}
+    <Page title="Diagnóstico" subtitle="Para conocer tu punto de partida. No es una evaluación clínica."
       action={mode === 'repeat' && !diag?.completedAt ? <Button onClick={() => nav('/sistema')}>Cancelar</Button> : undefined}>
       <Box><LinearProgress variant="determinate" value={progress(answers)} sx={{ height: 8, borderRadius: 4 }} aria-label="Progreso" />
         <Stack direction="row" justifyContent="space-between"><Typography variant="caption">{progress(answers)} % de las preguntas obligatorias</Typography><Typography variant="caption" aria-live="polite">{status}</Typography></Stack></Box>
