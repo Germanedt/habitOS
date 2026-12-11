@@ -2,12 +2,13 @@ import { Alert, Box, ButtonBase, Container, Stack, Typography } from '@mui/mater
 import { DiarioIcon, EnfoqueIcon, EvolucionIcon, HabitosIcon, HoyIcon } from './NavIcons';
 import type { Session } from '@supabase/supabase-js';
 import { ElementType, useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { supabase } from './supabase';
 import { Logo } from './Logo';
 import { Loading } from './ui';
 import Auth from './pages/Auth';
-import Diagnosis from './pages/Diagnosis';
+import DiagnosisPage, { needsDiagnosis } from './pages/Diagnosis';
+import { useApi } from './api';
 import Diary from './pages/Diary';
 import Evolution from './pages/Evolution';
 import Focus from './pages/Focus';
@@ -22,7 +23,20 @@ const SECONDARY: [string, string][] = [['/sistema', 'Mis preferencias']];
 
 const sideLink = { height: 44, px: 1.5, borderRadius: '12px', display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 600, color: 'text.secondary', textDecoration: 'none', '&.active': { bgcolor: 'primary.light', color: 'text.primary', fontWeight: 700 } } as const;
 
+/** Misma pantalla de diagnóstico para la puerta de entrada y para repetirlo; solo cambia si se puede cancelar. */
+function DiagnosisScreen({ mode, onDone }: { mode: 'gate' | 'repeat'; onDone: () => void }) {
+  return (
+    <Box component="main" sx={{ minHeight: '100dvh', bgcolor: 'background.default' }}>
+      <Container maxWidth="sm" sx={{ py: { xs: 2, md: 5 } }}>
+        <Box sx={{ mb: 3, display: 'flex', justifyContent: 'center' }}><Logo /></Box>
+        <DiagnosisPage mode={mode} onDone={onDone} />
+      </Container>
+    </Box>
+  );
+}
+
 function Shell({ initial }: { initial: string }) {
+  if (useLocation().pathname === '/diagnostico') return <DiagnosisScreen mode="repeat" onDone={() => {}} />;
   return (
     <Box sx={{ display: { md: 'flex' }, minHeight: '100dvh' }}>
       {/* Escritorio y tablet horizontal: barra lateral */}
@@ -44,7 +58,7 @@ function Shell({ initial }: { initial: string }) {
         <Box component="main" sx={{ px: { xs: 2, md: 5 }, pt: { xs: 2, md: 4 }, pb: { xs: 'calc(76px + 24px + env(safe-area-inset-bottom))', md: 6 } }}>
           <Container disableGutters maxWidth="md" sx={{ mx: { md: 0 } }}>
             <Routes>
-              <Route path="/" element={<Today />} /><Route path="/diagnostico" element={<Diagnosis />} /><Route path="/sistema" element={<System />} />
+              <Route path="/" element={<Today />} /><Route path="/sistema" element={<System />} />
               <Route path="/habitos" element={<Habits />} /><Route path="/enfoque" element={<Focus />} /><Route path="/diario" element={<Diary />} />
               <Route path="/evolucion" element={<Evolution />} /><Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -72,5 +86,14 @@ export default function App() {
   if (!supabase) return <Container maxWidth="sm" sx={{ py: 8 }}><Stack spacing={2}><Typography variant="h4" component="h1">HabitOS</Typography><Alert severity="warning">Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en apps/api/.env. Añádelas y vuelve a arrancar.</Alert></Stack></Container>;
   if (session === undefined) return <Loading />;
   if (!session) return <Auth />;
-  return <Shell initial={(session.user.email?.[0] ?? 'H').toUpperCase()} />;
+  return <Gate initial={(session.user.email?.[0] ?? 'H').toUpperCase()} />;
+}
+
+/** No se entra en la app sin un diagnóstico terminado en el último mes. */
+function Gate({ initial }: { initial: string }) {
+  const { data, error, reload } = useApi<{ lastCompletedAt: string | null }>('/diagnosis');
+  const [passed, setPassed] = useState(false);
+  if (!data) return <Loading error={error} retry={reload} />;
+  if (!passed && needsDiagnosis(data.lastCompletedAt)) return <DiagnosisScreen mode="gate" onDone={() => setPassed(true)} />;
+  return <Shell initial={initial} />;
 }

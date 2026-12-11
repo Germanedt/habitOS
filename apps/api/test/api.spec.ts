@@ -84,6 +84,9 @@ describe('API HabitOS (necesita PostgreSQL con migraciones aplicadas)', () => {
     await http().put(`/api/diagnosis/recommendations/${id}`).set(as(0)).send({ status: 'ACCEPTED', customAction: 'a mi manera' }).expect(200);
     const next = await http().put('/api/diagnosis').set(as(0)).send({ answers, currentSection: 0 }).expect(200);
     expect(next.body.diagnosis.version).toBe(2);
+    const g = await http().get('/api/diagnosis').set(as(0)).expect(200);
+    expect(g.body.diagnosis.completedAt).toBeNull();
+    expect(g.body.lastCompletedAt).toBe(done.body.diagnosis.completedAt);
   });
 
   it('hábitos: acción mínima obligatoria, registro, historial y aislamiento entre usuarios', async () => {

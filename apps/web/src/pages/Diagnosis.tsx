@@ -8,16 +8,25 @@ import { Empty, Loading, Page, Panel, useAction } from '../ui';
 
 const SUMMARY = DIMENSIONS.length;
 
-export default function DiagnosisPage() {
+/** `gate`: primer acceso o diagnóstico de hace más de un mes; no se puede salir. `repeat`: desde Mis preferencias; se puede cancelar. */
+export type DiagnosisMode = 'gate' | 'repeat';
+export const STALE_DAYS = 30;
+export const needsDiagnosis = (lastCompletedAt: string | null) => !lastCompletedAt || Date.now() - new Date(lastCompletedAt).getTime() > STALE_DAYS * 24 * 3600 * 1000;
+
+export default function DiagnosisPage({ mode, onDone }: { mode: DiagnosisMode; onDone: () => void }) {
   const { data, error, reload } = useApi<{ diagnosis: Diagnosis | null }>('/diagnosis');
   if (!data) return <Loading error={error} retry={reload} />;
-  return <Wizard initial={data.diagnosis} />;
+  return <Wizard initial={data.diagnosis} mode={mode} onDone={onDone} />;
 }
 
-function Wizard({ initial }: { initial: Diagnosis | null }) {
-  const [diag, setDiag] = useState(initial);
-  const [answers, setAnswers] = useState<Answers>(initial?.answers ?? {});
-  const [step, setStep] = useState(initial?.completedAt ? SUMMARY : initial?.currentSection ?? 0);
+function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: DiagnosisMode; onDone: () => void }) {
+  // Repetir siempre empieza de cero (sin respuestas previas, para no influir); el diagnóstico anterior se conserva
+  // hasta que el nuevo se complete (la API crea una versión nueva al guardar y reutiliza el borrador).
+  const fresh = mode === 'repeat' || !!initial?.completedAt;
+  const [diag, setDiag] = useState(fresh ? null : initial);
+  const [answers, setAnswers] = useState<Answers>(fresh ? {} : initial?.answers ?? {});
+  const [step, setStep] = useState(fresh ? 0 : initial?.currentSection ?? 0);
+  const nav = useNavigate();
   const [state, setState] = useState<'idle' | 'pending' | 'saved' | 'error'>('idle');
   const dirty = useRef(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -53,7 +62,8 @@ function Wizard({ initial }: { initial: Diagnosis | null }) {
   const status = { idle: '', pending: 'Guardando…', saved: 'Guardado', error: 'No se ha podido guardar' }[state];
 
   return (
-    <Page title="Diagnóstico" subtitle="Para conocer tu punto de partida. No es una evaluación clínica.">
+    <Page title="Diagnóstico" subtitle="Para conocer tu punto de partida. No es una evaluación clínica."
+      action={mode === 'repeat' && !diag?.completedAt ? <Button onClick={() => nav('/sistema')}>Cancelar</Button> : undefined}>
       <Box><LinearProgress variant="determinate" value={progress(answers)} sx={{ height: 8, borderRadius: 4 }} aria-label="Progreso" />
         <Stack direction="row" justifyContent="space-between"><Typography variant="caption">{progress(answers)} % de las preguntas obligatorias</Typography><Typography variant="caption" aria-live="polite">{status}</Typography></Stack></Box>
       <Stack direction="row" gap={0.75} flexWrap="wrap">
@@ -77,7 +87,7 @@ function Wizard({ initial }: { initial: Diagnosis | null }) {
               </Box>
             ))}
           </Panel>
-          {diag?.completedAt ? <Recommendations diag={diag} onChange={setDiag} /> : (
+          {diag?.completedAt ? <Recommendations diag={diag} onChange={setDiag} onDone={() => (mode === 'gate' ? onDone() : nav('/sistema'))} mode={mode} /> : (
             <Panel tint>{missing.length ? <Typography>Faltan {missing.length} respuestas obligatorias para generar recomendaciones.</Typography> : <Typography>Todo listo.</Typography>}
               <Box><Button variant="contained" disabled={missing.length > 0} onClick={complete}>Completar diagnóstico</Button></Box></Panel>
           )}
@@ -101,12 +111,13 @@ function Field({ q, value, onChange }: { q: Question; value?: AnswerValue; onCha
   );
 }
 
-function Recommendations({ diag, onChange }: { diag: Diagnosis; onChange: (d: Diagnosis) => void }) {
+function Recommendations({ diag, onChange, onDone, mode }: { diag: Diagnosis; onChange: (d: Diagnosis) => void; onDone: () => void; mode: DiagnosisMode }) {
   return (
     <Stack spacing={2}>
       <Typography variant="h6" component="h2">Recomendaciones</Typography>
       {!diag.recommendations.length && <Empty>Con estas respuestas no hay recomendaciones.</Empty>}
       {diag.recommendations.map((r) => <Rec key={`${diag.id}-${r.id}`} r={r} diag={diag} onChange={onChange} />)}
+      <Button variant="contained" size="large" fullWidth onClick={onDone}>{mode === 'gate' ? 'Entrar en HabitOS' : 'Volver a Mis preferencias'}</Button>
     </Stack>
   );
 }
