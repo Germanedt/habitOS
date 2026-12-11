@@ -29,7 +29,7 @@ function Shell({ initial }: { initial: string }) {
       <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', gap: 0.5, flex: '0 0 248px', width: 248, boxSizing: 'border-box', p: '20px 16px', bgcolor: 'background.paper', borderRight: 1, borderColor: 'divider', position: 'sticky', top: 0, height: '100dvh' }}>
         <Box component={Link} to="/" sx={{ px: 1, pb: 2.5, textDecoration: 'none' }}><Logo tagline /></Box>
         {MAIN.map(([to, label]) => <Box key={to} component={NavLink} to={to} end sx={sideLink}>{label}</Box>)}
-        <Box sx={{ height: '1px', bgcolor: 'divider', my: 1.5 }} />
+        <Box sx={{ height: '1px', bgcolor: 'divider', mt: 'auto', mb: 1.5 }} />
         {SECONDARY.map(([to, label]) => <Box key={to} component={NavLink} to={to} sx={sideLink}>{label}</Box>)}
       </Box>
 
