@@ -1,9 +1,5 @@
 import { Alert, Box, ButtonBase, Container, Stack, Typography } from '@mui/material';
-import ChecklistRounded from '@mui/icons-material/ChecklistRounded';
-import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
-import ShowChartRounded from '@mui/icons-material/ShowChartRounded';
-import TaskAltOutlined from '@mui/icons-material/TaskAltOutlined';
-import TimerOutlined from '@mui/icons-material/TimerOutlined';
+import { DiarioIcon, EnfoqueIcon, EvolucionIcon, HabitosIcon, HoyIcon } from './NavIcons';
 import type { Session } from '@supabase/supabase-js';
 import { ElementType, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
@@ -20,7 +16,7 @@ import System from './pages/System';
 import Today from './pages/Today';
 
 // Navegación principal (barra inferior en móvil). Mis preferencias cuelga del avatar en móvil.
-const MAIN: [string, string, ElementType][] = [['/', 'Hoy', TaskAltOutlined], ['/habitos', 'Hábitos', ChecklistRounded], ['/enfoque', 'Enfoque', TimerOutlined], ['/diario', 'Diario', MenuBookOutlined], ['/evolucion', 'Evolución', ShowChartRounded]];
+const MAIN: [string, string, ElementType][] = [['/', 'Hoy', HoyIcon], ['/habitos', 'Hábitos', HabitosIcon], ['/enfoque', 'Enfoque', EnfoqueIcon], ['/diario', 'Diario', DiarioIcon], ['/evolucion', 'Evolución', EvolucionIcon]];
 // El diagnóstico no aparece en la navegación: se llega desde «Repetir diagnóstico» o desde el aviso de Hoy.
 const SECONDARY: [string, string][] = [['/sistema', 'Mis preferencias']];
 
@@ -57,8 +53,8 @@ function Shell({ initial }: { initial: string }) {
         {/* Móvil: barra inferior */}
         <Box component="nav" aria-label="Principal" sx={{ display: { xs: 'flex', md: 'none' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, minHeight: 76, boxSizing: 'border-box', px: 0.5, pb: 'env(safe-area-inset-bottom)', bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider' }}>
           {MAIN.map(([to, label, Icon]) => (
-            <ButtonBase key={to} component={NavLink} to={to} end sx={{ flex: 1, minWidth: 0, minHeight: 64, my: 'auto', mx: 0.25, borderRadius: '16px', flexDirection: 'column', gap: 0.25, color: 'text.secondary', fontSize: 12, fontWeight: 600, '&.active': { bgcolor: 'primary.light', color: '#272C12', fontWeight: 700 } }}>
-              <Icon sx={{ fontSize: 24 }} />{label}
+            <ButtonBase key={to} component={NavLink} to={to} end sx={{ flex: 1, minWidth: 0, py: 0.75, flexDirection: 'column', gap: '2px', color: 'text.secondary', fontSize: 12, lineHeight: '16px', fontWeight: 500, '& .pill': { width: 56, height: 30, borderRadius: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center' }, '&.active': { color: 'text.primary', fontWeight: 700, '& .pill': { bgcolor: 'primary.light' } } }}>
+              <Box className="pill"><Icon /></Box>{label}
             </ButtonBase>
           ))}
         </Box>
