@@ -30,7 +30,7 @@ export default function Today() {
       {(!completedAt || stale) && (
         <Panel tint eyebrow title={completedAt ? 'Toca revisar tu diagnóstico' : 'Empieza por conocerte'}>
           <Typography>{completedAt ? 'Hace más de un mes que lo hiciste. Repetirlo ayuda a que las recomendaciones sigan encajando contigo.' : 'El diagnóstico ayuda a proponer un sistema que encaje contigo. Puedes hacerlo por partes.'}</Typography>
-          <Box><Button component={Link} to="/diagnostico" variant="contained">{completedAt ? 'Repetir diagnóstico' : diag.data.diagnosis ? 'Continuar diagnóstico' : 'Hacer el diagnóstico'}</Button></Box>
+          <Button component={Link} to="/diagnostico" variant="contained" size="large" fullWidth>{completedAt ? 'Repetir diagnóstico' : diag.data.diagnosis ? 'Continuar diagnóstico' : 'Hacer el diagnóstico'}</Button>
         </Panel>
       )}
       <Panel title="Qué puedo hacer ahora" eyebrow tint>
