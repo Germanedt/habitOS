@@ -19,7 +19,12 @@ export class DiagnosisController {
   private latest(profileId: string) { return this.db.diagnosis.findFirst({ where: { profileId }, orderBy: { version: 'desc' } }); }
 
   @Get()
-  async get(@CurrentUser() me: Me) { const d = await this.latest(me.profileId); return { diagnosis: d ? view(d) : null }; }
+  async get(@CurrentUser() me: Me) {
+    const d = await this.latest(me.profileId);
+    // La puerta de entrada de la app mira el último diagnóstico terminado, aunque haya un borrador más reciente.
+    const done = d?.completedAt ? d : await this.db.diagnosis.findFirst({ where: { profileId: me.profileId, completedAt: { not: null } }, orderBy: { version: 'desc' } });
+    return { diagnosis: d ? view(d) : null, lastCompletedAt: done?.completedAt?.toISOString() ?? null };
+  }
 
   /** Guardado parcial. Si la última versión ya está completada, se crea una nueva y la anterior se conserva. */
   @Put()
@@ -44,8 +49,8 @@ export class DiagnosisController {
 
   @Put('recommendations/:id')
   async decide(@CurrentUser() me: Me, @Param('id') id: string, @Body(new Zod(decisionSchema)) b: RecommendationDecision) {
-    const d = await this.latest(me.profileId);
-    if (!d?.completedAt) throw new ConflictException('Completa primero el diagnóstico');
+    const d = await this.db.diagnosis.findFirst({ where: { profileId: me.profileId, completedAt: { not: null } }, orderBy: { version: 'desc' } });
+    if (!d) throw new ConflictException('Completa primero el diagnóstico');
     if (!buildRecommendations(d.answers as Answers).some((r) => r.id === id)) throw new NotFoundException('Recomendación no encontrada');
     const decisions = { ...(d.decisions as object), [id]: b } as unknown as P.InputJsonValue;
     return { diagnosis: view(await this.db.diagnosis.update({ where: { id: d.id }, data: { decisions } })) };

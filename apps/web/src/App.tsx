@@ -7,7 +7,8 @@ import { supabase } from './supabase';
 import { Logo } from './Logo';
 import { Loading } from './ui';
 import Auth from './pages/Auth';
-import Diagnosis from './pages/Diagnosis';
+import DiagnosisPage, { needsDiagnosis } from './pages/Diagnosis';
+import { useApi } from './api';
 import Diary from './pages/Diary';
 import Evolution from './pages/Evolution';
 import Focus from './pages/Focus';
@@ -44,7 +45,7 @@ function Shell({ initial }: { initial: string }) {
         <Box component="main" sx={{ px: { xs: 2, md: 5 }, pt: { xs: 2, md: 4 }, pb: { xs: 'calc(76px + 24px + env(safe-area-inset-bottom))', md: 6 } }}>
           <Container disableGutters maxWidth="md" sx={{ mx: { md: 0 } }}>
             <Routes>
-              <Route path="/" element={<Today />} /><Route path="/diagnostico" element={<Diagnosis />} /><Route path="/sistema" element={<System />} />
+              <Route path="/" element={<Today />} /><Route path="/diagnostico" element={<DiagnosisPage mode="repeat" onDone={() => {}} />} /><Route path="/sistema" element={<System />} />
               <Route path="/habitos" element={<Habits />} /><Route path="/enfoque" element={<Focus />} /><Route path="/diario" element={<Diary />} />
               <Route path="/evolucion" element={<Evolution />} /><Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -72,5 +73,21 @@ export default function App() {
   if (!supabase) return <Container maxWidth="sm" sx={{ py: 8 }}><Stack spacing={2}><Typography variant="h4" component="h1">HabitOS</Typography><Alert severity="warning">Faltan VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY en apps/api/.env. Añádelas y vuelve a arrancar.</Alert></Stack></Container>;
   if (session === undefined) return <Loading />;
   if (!session) return <Auth />;
-  return <Shell initial={(session.user.email?.[0] ?? 'H').toUpperCase()} />;
+  return <Gate initial={(session.user.email?.[0] ?? 'H').toUpperCase()} />;
+}
+
+/** No se entra en la app sin un diagnóstico terminado en el último mes. */
+function Gate({ initial }: { initial: string }) {
+  const { data, error, reload } = useApi<{ lastCompletedAt: string | null }>('/diagnosis');
+  const [passed, setPassed] = useState(false);
+  if (!data) return <Loading error={error} retry={reload} />;
+  if (!passed && needsDiagnosis(data.lastCompletedAt)) return (
+    <Box component="main" sx={{ minHeight: '100dvh', bgcolor: 'background.default' }}>
+      <Container maxWidth="sm" sx={{ py: { xs: 2, md: 5 } }}>
+        <Box sx={{ mb: 3, display: 'flex', justifyContent: 'center' }}><Logo /></Box>
+        <DiagnosisPage mode="gate" onDone={() => setPassed(true)} />
+      </Container>
+    </Box>
+  );
+  return <Shell initial={initial} />;
 }
