@@ -1,4 +1,5 @@
-import { Box, Button, Checkbox, Chip, FormControlLabel, FormGroup, LinearProgress, Radio, RadioGroup, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Checkbox, Chip, FormControlLabel, FormGroup, Radio, RadioGroup, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import CheckRounded from '@mui/icons-material/CheckRounded';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DIMENSIONS, QUESTIONS, answerLabel, missingQuestions, progress } from '@habitos/domain';
@@ -64,11 +65,7 @@ function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: Di
   return (
     <Page title="Diagnóstico" subtitle="Para conocer tu punto de partida. No es una evaluación clínica."
       action={mode === 'repeat' && !diag?.completedAt ? <Button onClick={() => nav('/sistema')}>Cancelar</Button> : undefined}>
-      <Box><LinearProgress variant="determinate" value={progress(answers)} sx={{ height: 8, borderRadius: 4 }} aria-label="Progreso" />
-        <Stack direction="row" justifyContent="space-between"><Typography variant="caption">{progress(answers)} % de las preguntas obligatorias</Typography><Typography variant="caption" aria-live="polite">{status}</Typography></Stack></Box>
-      <Stack direction="row" gap={0.75} flexWrap="wrap">
-        {[...DIMENSIONS.map((d) => d.title), 'Resumen'].map((t, i) => <Chip key={t} label={t} variant={i === step ? 'filled' : 'outlined'} onClick={() => go(i)} sx={i === step ? { bgcolor: 'primary.light', color: '#4A5220', border: '1px solid #C9CE97' } : { color: 'text.secondary' }} />)}
-      </Stack>
+      <Stepper step={step} done={[...DIMENSIONS.map((d) => !missing.some((q) => q.dimension === d.code)), !!diag?.completedAt]} labels={[...DIMENSIONS.map((d) => d.title), 'Resumen']} status={status} onGo={go} />
       {step < SUMMARY ? (
         <>
           <Panel title={DIMENSIONS[step].title}>
@@ -94,6 +91,36 @@ function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: Di
         </>
       )}
     </Page>
+  );
+}
+
+/** Pasos en línea: se ve de un vistazo qué secciones están completas y cuántas faltan. */
+function Stepper({ step, done, labels, status, onGo }: { step: number; done: boolean[]; labels: string[]; status: string; onGo: (i: number) => void }) {
+  const left = done.slice(0, -1).filter((d) => !d).length;
+  return (
+    <Stack spacing={1.25}>
+      <Stack direction="row" justifyContent="space-between" gap={1}>
+        <Typography fontWeight={600} sx={{ fontSize: 14 }}>Paso {step + 1} de {labels.length} · {labels[step]}</Typography>
+        <Typography variant="caption" color="text.secondary" aria-live="polite">{status}</Typography>
+      </Stack>
+      <Box component="ol" aria-label="Pasos del diagnóstico" sx={{ m: 0, p: '2px 4px', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {labels.map((t, i) => {
+          const cur = i === step; const ok = done[i] && !cur;
+          return (
+            <Box component="li" key={t} aria-current={cur ? 'step' : undefined} sx={{ display: 'contents' }}>
+              <ButtonBase onClick={() => onGo(i)} aria-label={`${t}${ok ? ', completo' : ''}`}
+                sx={{ flex: 'none', width: 28, height: 28, borderRadius: '50%', boxSizing: 'border-box', fontWeight: 700, fontSize: 13, border: '2px solid', position: 'relative',
+                  ...(ok ? { bgcolor: 'primary.main', borderColor: 'primary.main', color: '#1C1F0E' } : cur ? { bgcolor: '#fff', borderColor: '#7B8333', color: '#4A5220', boxShadow: '0 0 0 4px #EEF0DC' } : { bgcolor: '#fff', borderColor: '#D4D6C2', color: 'text.secondary' }),
+                  '&::after': { content: '""', position: 'absolute', inset: -8 } }}>
+                {ok ? <CheckRounded sx={{ fontSize: 16 }} /> : i + 1}
+              </ButtonBase>
+              {i < labels.length - 1 && <Box aria-hidden sx={{ flex: 1, height: 3, borderRadius: 2, bgcolor: ok ? 'primary.main' : '#E7E8DC' }} />}
+            </Box>
+          );
+        })}
+      </Box>
+      <Typography variant="caption" color="text.secondary">{left ? `Faltan ${left} ${left === 1 ? 'sección' : 'secciones'} por completar: hace falta responderlas todas para generar tu punto de partida.` : 'Todas las secciones están completas.'}</Typography>
+    </Stack>
   );
 }
 
