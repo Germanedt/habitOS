@@ -1,4 +1,5 @@
-import { Box, Button, ButtonBase, Checkbox, Chip, FormControlLabel, FormGroup, Radio, RadioGroup, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, ButtonBase, Checkbox, Chip, FormControlLabel, FormGroup, Radio, RadioGroup, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -76,6 +77,23 @@ function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: Di
         </>
       ) : (
         <>
+          {diag?.completedAt ? (
+            <Accordion disableGutters>
+              <AccordionSummary expandIcon={<ExpandMoreRounded />} sx={{ minHeight: 56 }}>
+                <Box><Typography fontWeight={600}>Resumen de tus respuestas</Typography><Typography variant="body2" color="text.secondary">{DIMENSIONS.length} secciones · toca para revisarlas</Typography></Box>
+              </AccordionSummary>
+              <AccordionDetails>
+          <Stack spacing={2}>
+            {DIMENSIONS.map((d, i) => (
+              <Box key={d.code}>
+                <Stack direction="row" justifyContent="space-between"><Typography fontWeight={600}>{d.title}</Typography></Stack>
+                {QUESTIONS.filter((q) => q.dimension === d.code).map((q) => <Typography key={q.id} variant="body2"><Box component="span" color="text.secondary">{q.text} </Box>{answerLabel(q, answers)}</Typography>)}
+              </Box>
+            ))}
+          </Stack>
+              </AccordionDetails>
+            </Accordion>
+          ) : (
           <Panel title="Resumen">
             {DIMENSIONS.map((d, i) => (
               <Box key={d.code}>
@@ -84,6 +102,7 @@ function Wizard({ initial, mode, onDone }: { initial: Diagnosis | null; mode: Di
               </Box>
             ))}
           </Panel>
+          )}
           {diag?.completedAt ? <Recommendations diag={diag} onChange={setDiag} onDone={() => (mode === 'gate' ? onDone() : nav('/sistema'))} mode={mode} /> : (
             <Panel tint>{missing.length ? <Typography>Faltan {missing.length} respuestas obligatorias para generar recomendaciones.</Typography> : <Typography>Todo listo.</Typography>}
               <Box><Button variant="contained" disabled={missing.length > 0} onClick={complete}>Completar diagnóstico</Button></Box></Panel>
